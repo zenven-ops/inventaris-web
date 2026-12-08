@@ -1,0 +1,134 @@
+@baseUrl = http://localhost:3001
+# GANTI nilai di bawah dengan id kategori milikmu:
+# jalankan request #2 (buat kategori) dulu, lalu salin "id" dari respons.
+@categoryId = ISI_DENGAN_ID_KATEGORI
+@productId = {{createProduct.response.body.id}}
+
+### 1. Daftar kategori
+GET {{baseUrl}}/categories
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 2. Buat kategori baru (isi nama berbeda, "Minuman" sudah ada jadi akan 409)
+POST {{baseUrl}}/categories
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Makanan" }
+
+### 3. Buat produk
+# @name createProduct
+POST {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Teh Botol", "sku": "TB-001", "price": 5000, "stock": 3, "categoryId": "{{categoryId}}" }
+
+### 4. Daftar produk
+GET {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 5. Filter stok menipis
+GET {{baseUrl}}/products?lowStock=true
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 6. Cari nama
+GET {{baseUrl}}/products?search=teh
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 7. Update stok
+PATCH {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "stock": 50 }
+
+### 8. Hapus produk
+DELETE {{baseUrl}}/products/{{productId}}
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### --- UJI KASUS GAGAL ---
+
+### G1. Stok negatif (harus 400)
+POST {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Uji", "sku": "UJI-1", "price": 1000, "stock": -1, "categoryId": "{{categoryId}}" }
+
+### G2. Field asing (harus 400)
+POST {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Uji", "sku": "UJI-2", "price": 1000, "foo": 1, "categoryId": "{{categoryId}}" }
+
+### G3. Kategori tidak ada (harus 400)
+POST {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "name": "Uji", "sku": "UJI-3", "price": 1000, "categoryId": "11111111-1111-4111-8111-111111111111" }
+
+### G4. Hapus kategori yang masih punya produk (harus 400)
+DELETE {{baseUrl}}/categories/{{categoryId}}
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### AUTH
+
+### 9. Registrasi
+POST {{baseUrl}}/auth/register
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "email": "budi@example.com", "password": "rahasia123" }
+
+### 10. Login
+# @name login
+POST {{baseUrl}}/auth/login
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "email": "budi@example.com", "password": "rahasia123" }
+
+### 11. Login password salah -> 401
+POST {{baseUrl}}/auth/login
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "email": "budi@example.com", "password": "salah-total" }
+
+### 12. Register email sama -> 409
+POST {{baseUrl}}/auth/register
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "email": "budi@example.com", "password": "rahasia123" }
+
+### 13. Register password pendek -> 400
+POST {{baseUrl}}/auth/register
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "email": "ani@example.com", "password": "123" }
+
+### UJI GUARD JWT
+
+### 14. Produk TANPA token -> 401
+GET {{baseUrl}}/products
+
+### 15. Produk DENGAN token -> 200
+GET {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}
+
+### 16. Token diubah (ditambah 1 karakter di akhir) -> 401
+GET {{baseUrl}}/products
+Authorization: Bearer {{login.response.body.accessToken}}x
+
+### 17. Kategori TANPA token -> 401
+GET {{baseUrl}}/categories
+
+### 18. Uji rate limit (kirim 11 kali dalam 1 menit -> request ke-11 = 429)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "budi@example.com", "password": "salah-total" }
