@@ -4,25 +4,28 @@ import { handlePrismaError } from '../common/prisma-error.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
+const DEFAULT_TAKE = 20;
 
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: QueryProductDto) {
-    const products = await this.prisma.product.findMany({
+findAll(query: QueryProductDto) {
+    return this.prisma.product.findMany({
       where: {
         categoryId: query.categoryId,
         name: query.search
           ? { contains: query.search, mode: 'insensitive' }
           : undefined,
+        stock: query.lowStock
+          ? { lte: this.prisma.product.fields.minStock }
+          : undefined,
       },
       include: { category: true },
       orderBy: { createdAt: 'desc' },
+      skip: query.skip ?? 0,
+      take: query.take ?? DEFAULT_TAKE,
     });
-    return query.lowStock
-      ? products.filter((p) => p.stock <= p.minStock)
-      : products;
   }
 
   async findOne(id: string) {

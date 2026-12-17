@@ -30,8 +30,11 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@index([categoryId])
+  @@index([createdAt])
   @@map("products")
 }
+
 
 model User {
   id           String   @id @default(uuid())
