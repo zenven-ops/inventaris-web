@@ -131,3 +131,128 @@ td {
     grid-template-columns: 1fr;
   }
 }
+
+.receipt-desc {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+.receipt-controls {
+  align-items: center;
+}
+.receipt-controls input[type="file"] {
+  flex: 1;
+  min-width: 220px;
+}
+.receipt-preview {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #8884;
+  border-radius: 8px;
+}
+.receipt-preview img {
+  max-width: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #8884;
+}
+.receipt-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+}
+.receipt-alert {
+  margin-top: 12px;
+  margin-bottom: 0;
+  align-items: center;
+  gap: 8px;
+}
+.receipt-success {
+  background: #16a34a22;
+  border: 1px solid #16a34a;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.receipt-success button {
+  background: transparent;
+  color: inherit;
+  border: none;
+}
+.receipt-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+.receipt-table {
+  margin-top: 0;
+  min-width: 820px;
+  font-size: 0.9rem;
+}
+.receipt-table td {
+  vertical-align: top;
+}
+.receipt-table input,
+.receipt-table select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+}
+.receipt-table input[type="checkbox"] {
+  width: auto;
+}
+.receipt-col-mode {
+  min-width: 170px;
+}
+.receipt-col-name {
+  min-width: 170px;
+}
+.receipt-col-detail {
+  min-width: 165px;
+}
+.receipt-col-num {
+  min-width: 100px;
+}
+.receipt-col-mode > * + *,
+.receipt-col-name > * + *,
+.receipt-col-detail > * + *,
+.receipt-col-num > * + * {
+  margin-top: 6px;
+}
+.receipt-hint {
+  display: block;
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+.receipt-hint.check {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.receipt-warn {
+  display: inline-block;
+  margin-left: 0;
+}
+.receipt-mini-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+.receipt-mini-field input {
+  width: 72px;
+}
+.receipt-footer {
+  margin-top: 12px;
+  justify-content: space-between;
+}

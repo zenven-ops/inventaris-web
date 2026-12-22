@@ -2,18 +2,25 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "./api";
 import AuthPage from "./AuthPage";
+import ReceiptScanner from "./ReceiptScanner";
 import { clearSession, getEmail, getToken, UNAUTHORIZED_EVENT } from "./auth";
 import type { Category, Product, ProductInput } from "./types";
 import "./App.css";
 import "./auth.css";
 
-const emptyForm: ProductInput = {
+type ProductForm = Omit<ProductInput, "price" | "stock" | "minStock"> & {
+  price: string;
+  stock: string;
+  minStock: string;
+};
+
+const emptyForm: ProductForm = {
   name: "",
   sku: "",
   description: "",
-  price: 0,
-  stock: 0,
-  minStock: 5,
+  price: "",
+  stock: "",
+  minStock: "3",
   categoryId: "",
 };
 
@@ -25,6 +32,11 @@ const rupiah = new Intl.NumberFormat("id-ID", {
 
 function toMessage(e: unknown) {
   return e instanceof Error ? e.message : "Terjadi kesalahan";
+}
+
+function toNonNegativeNumber(raw: string): number {
+  const value = Number(raw);
+  return raw === "" || !Number.isFinite(value) || value < 0 ? 0 : value;
 }
 
 function Inventory({
@@ -39,7 +51,7 @@ function Inventory({
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
-  const [form, setForm] = useState<ProductInput>(emptyForm);
+  const [form, setForm] = useState<ProductForm>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [error, setError] = useState("");
@@ -56,6 +68,10 @@ function Inventory({
         lowStock: lowOnly,
       }),
     );
+  }
+
+  async function handleReceiptSaved() {
+    await Promise.all([loadProducts(), loadCategories()]);
   }
 
   useEffect(() => {
@@ -75,9 +91,18 @@ function Inventory({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
+    const payload: ProductInput = {
+      name: form.name,
+      sku: form.sku,
+      description: form.description,
+      price: toNonNegativeNumber(form.price),
+      stock: toNonNegativeNumber(form.stock),
+      minStock: toNonNegativeNumber(form.minStock),
+      categoryId: form.categoryId,
+    };
     try {
-      if (editingId) await api.updateProduct(editingId, form);
-      else await api.createProduct(form);
+      if (editingId) await api.updateProduct(editingId, payload);
+      else await api.createProduct(payload);
       setForm(emptyForm);
       setEditingId(null);
       await Promise.all([loadProducts(), loadCategories()]);
@@ -92,9 +117,9 @@ function Inventory({
       name: p.name,
       sku: p.sku,
       description: p.description ?? "",
-      price: p.price,
-      stock: p.stock,
-      minStock: p.minStock,
+      price: String(p.price),
+      stock: String(p.stock),
+      minStock: String(p.minStock),
       categoryId: p.categoryId,
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -159,6 +184,8 @@ function Inventory({
           <button onClick={() => setError("")}>×</button>
         </div>
       )}
+
+      <ReceiptScanner categories={categories} onSaved={handleReceiptSaved} />
 
       <section className="card">
         <h2>Kategori</h2>
@@ -225,10 +252,10 @@ function Inventory({
             <input
               type="number"
               min={0}
+              placeholder="0"
               value={form.price}
-              onChange={(e) =>
-                setForm({ ...form, price: Number(e.target.value) })
-              }
+              onWheel={(e) => e.currentTarget.blur()}
+              onChange={(e) => setForm({ ...form, price: e.target.value })}
             />
           </label>
           <label>
@@ -236,10 +263,10 @@ function Inventory({
             <input
               type="number"
               min={0}
+              placeholder="0"
               value={form.stock}
-              onChange={(e) =>
-                setForm({ ...form, stock: Number(e.target.value) })
-              }
+              onWheel={(e) => e.currentTarget.blur()}
+              onChange={(e) => setForm({ ...form, stock: e.target.value })}
             />
           </label>
           <label>
@@ -247,10 +274,10 @@ function Inventory({
             <input
               type="number"
               min={0}
+              placeholder="0"
               value={form.minStock}
-              onChange={(e) =>
-                setForm({ ...form, minStock: Number(e.target.value) })
-              }
+              onWheel={(e) => e.currentTarget.blur()}
+              onChange={(e) => setForm({ ...form, minStock: e.target.value })}
             />
           </label>
           <label className="full">
@@ -360,7 +387,6 @@ function App() {
   const [email, setEmail] = useState<string | null>(getEmail);
   const [notice, setNotice] = useState("");
 
-  // api.ts mengirim event ini bila server membalas 401 pada request ber-token
   useEffect(() => {
     function handleUnauthorized(e: Event) {
       setToken(null);

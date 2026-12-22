@@ -1,0 +1,6 @@
+
+.env
+inventaris-be/.env
+inventaris-fe/.env
+node_modules/
+dist/
