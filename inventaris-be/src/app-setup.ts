@@ -19,7 +19,7 @@ function parseCorsOrigins(): string | string[] {
 
 export async function createConfiguredApp(): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule);
-  app.use(helmet());
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.enableCors({ origin: parseCorsOrigins() });
   app.useGlobalPipes(
     new ValidationPipe({
