@@ -132,8 +132,3 @@ npx tsc --noEmit
 npm run lint
 npm run build
 ```
-
-## Keamanan Repository
-
-- Pastikan `inventaris-be/.env` tercatat di `.gitignore` dan **tidak** pernah masuk `git commit`.
-- Untuk dokumentasi konfigurasi di repo, gunakan file `.env.example` tanpa isi `GEMINI_API_KEY` asli.
