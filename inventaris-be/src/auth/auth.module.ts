@@ -11,15 +11,17 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     PassportModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        secret: config.getOrThrow<string>('JWT_SECRET'),
-        signOptions: {
-          expiresIn: config.get<string>(
-            'JWT_EXPIRES_IN',
-            '1d',
-          ) as JwtSignOptions['expiresIn'],
-        },
-      }),
+      useFactory: (config: ConfigService) => {
+        const rawExpiresIn = config
+          .get<string>('JWT_EXPIRES_IN', '1d')
+          .trim()
+          .replace(/^['"]|['"]$/g, '');
+        const expiresIn = (rawExpiresIn || '1d') as JwtSignOptions['expiresIn'];
+        return {
+          secret: config.getOrThrow<string>('JWT_SECRET'),
+          signOptions: { expiresIn },
+        };
+      },
     }),
   ],
   controllers: [AuthController],

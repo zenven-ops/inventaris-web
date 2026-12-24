@@ -27,7 +27,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exception.getResponse()
         : 'Internal server error';
 
-    this.logger.error(`${request.method} ${request.url} -> ${status}`);
+    if (exception instanceof HttpException) {
+      this.logger.error(`${request.method} ${request.url} -> ${status}`);
+    } else {
+      this.logger.error(
+        `${request.method} ${request.url} -> ${status}`,
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+    }
 
     response.status(status).json({
       statusCode: status,

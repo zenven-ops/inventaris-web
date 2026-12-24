@@ -1,17 +1,42 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "npx prisma generate && npm run build",
+  "buildCommand": "npx prisma generate && npm run build && npm --prefix ../inventaris-fe install --no-audit --no-fund && npm --prefix ../inventaris-fe run build && rm -rf public/* && cp -r ../inventaris-fe/dist/. public/",
   "outputDirectory": "public",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{dist/**,node_modules/.prisma/client/**,node_modules/bcrypt/prebuilds/**}"
+      "includeFiles": "{dist/**,node_modules/.prisma/client/**,node_modules/bcrypt/prebuilds/**}",
+      "excludeFiles": "public/**"
     }
   },
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/auth/:path*",
       "destination": "/api"
+    },
+    {
+      "source": "/categories",
+      "destination": "/api"
+    },
+    {
+      "source": "/categories/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/products",
+      "destination": "/api"
+    },
+    {
+      "source": "/products/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/ai/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

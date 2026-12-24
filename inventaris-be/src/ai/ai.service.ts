@@ -43,7 +43,10 @@ export class AiService {
 
   async scanReceipt(file: UploadedReceiptImage): Promise<ScanReceiptResult> {
     const apiKey = this.configService.get<string>('GEMINI_API_KEY')?.trim();
-    const model = this.configService.get<string>('GEMINI_MODEL')?.trim();
+    const model = this.configService
+      .get<string>('GEMINI_MODEL')
+      ?.trim()
+      .replace(/^['"]|['"]$/g, '');
 
     if (!apiKey || !model) {
       throw new ServiceUnavailableException(
