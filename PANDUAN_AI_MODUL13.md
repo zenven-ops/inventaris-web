@@ -133,7 +133,7 @@ npm run lint
 npm run build
 ```
 ## Tampilan AI
-ss/AI-nota.png
+![AI Nota](ss/AI-nota.png )
 
 ## Example Nota
-ss/nota.png
+![Nota](ss/AI-nota.png)
