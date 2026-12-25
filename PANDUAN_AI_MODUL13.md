@@ -132,3 +132,8 @@ npx tsc --noEmit
 npm run lint
 npm run build
 ```
+## Tampilan AI
+ss/AI-nota.png
+
+## Example Nota
+ss/nota.png
