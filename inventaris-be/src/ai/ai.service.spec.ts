@@ -250,4 +250,50 @@ describe('AiService', () => {
       BadGatewayException,
     );
   });
+
+  it('menormalisasi GEMINI_API_KEY dan GEMINI_MODEL dari kutip, prefix KEY=, dan models/', async () => {
+    configMap.set('GEMINI_API_KEY', '"GEMINI_API_KEY=clean-key"');
+    configMap.set('GEMINI_MODEL', 'GEMINI_MODEL=models/gemini-3.5-flash-lite');
+
+    fetchMock.mockResolvedValue(
+      buildGeminiResponse([
+        {
+          text: JSON.stringify({
+            storeName: null,
+            receiptDate: null,
+            items: [],
+          }),
+        },
+      ]),
+    );
+
+    await service.scanReceipt(sampleFile);
+
+    const firstCall = fetchMock.mock.calls.at(0);
+    expect(firstCall?.[0]).toBe(
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+    );
+    expect(new Headers(firstCall?.[1]?.headers).get('x-goog-api-key')).toBe(
+      'clean-key',
+    );
+  });
+
+  it('melempar ServiceUnavailableException jika Gemini membalas 400 API_KEY_INVALID', async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 400,
+            message: 'API key not valid.',
+            details: [{ reason: 'API_KEY_INVALID' }],
+          },
+        }),
+        { status: 400 },
+      ),
+    );
+
+    await expect(service.scanReceipt(sampleFile)).rejects.toThrow(
+      ServiceUnavailableException,
+    );
+  });
 });

@@ -11,7 +11,7 @@
   },
   "rewrites": [
     {
-      "source": "/auth/:path*",
+      "source": "/auth/(.*)",
       "destination": "/api"
     },
     {
@@ -19,7 +19,7 @@
       "destination": "/api"
     },
     {
-      "source": "/categories/:path*",
+      "source": "/categories/(.*)",
       "destination": "/api"
     },
     {
@@ -27,11 +27,11 @@
       "destination": "/api"
     },
     {
-      "source": "/products/:path*",
+      "source": "/products/(.*)",
       "destination": "/api"
     },
     {
-      "source": "/ai/:path*",
+      "source": "/ai/(.*)",
       "destination": "/api"
     },
     {

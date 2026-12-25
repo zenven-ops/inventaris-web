@@ -42,11 +42,14 @@ export class AiService {
   ) {}
 
   async scanReceipt(file: UploadedReceiptImage): Promise<ScanReceiptResult> {
-    const apiKey = this.configService.get<string>('GEMINI_API_KEY')?.trim();
-    const model = this.configService
-      .get<string>('GEMINI_MODEL')
-      ?.trim()
-      .replace(/^['"]|['"]$/g, '');
+    const apiKey = this.normalizeEnvValue(
+      this.configService.get<string>('GEMINI_API_KEY'),
+      'GEMINI_API_KEY',
+    );
+    const model = this.normalizeEnvValue(
+      this.configService.get<string>('GEMINI_MODEL'),
+      'GEMINI_MODEL',
+    ).replace(/^models\//i, '');
 
     if (!apiKey || !model) {
       throw new ServiceUnavailableException(
@@ -156,7 +159,11 @@ if (!response.ok) {
           HttpStatus.TOO_MANY_REQUESTS,
         );
       }
-      if (response.status === 401 || response.status === 403) {
+      if (
+        response.status === 401 ||
+        response.status === 403 ||
+        (response.status === 400 && errorBody.includes('API_KEY_INVALID'))
+      ) {
         throw new ServiceUnavailableException(
           'Konfigurasi GEMINI_API_KEY tidak valid atau tidak memiliki izin',
         );
@@ -318,5 +325,18 @@ private parseJson(rawText: string): unknown {
     }
     const trimmed = value.trim();
     return trimmed.length > 0 ? trimmed : null;
+  }
+
+  private normalizeEnvValue(raw: string | undefined, envKey: string): string {
+    if (!raw) {
+      return '';
+    }
+    const prefix = new RegExp(`^${envKey}\\s*=\\s*`, 'i');
+    return raw
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+      .replace(prefix, '')
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
   }
 }
