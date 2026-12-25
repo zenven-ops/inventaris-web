@@ -136,4 +136,4 @@ npm run build
 ![AI Nota](ss/AI-nota.png )
 
 ## Example Nota
-![Nota](ss/AI-nota.png)
+![Nota](ss/nota.png)
